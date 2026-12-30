@@ -26,6 +26,57 @@ const MODES: {
   },
 ];
 
+type LogoKind = 'sudoku' | 'hanoi' | 'unblock' | 'relax' | 'challenge';
+
+function PuzzleLogo({
+  kind,
+  mode = false,
+}: {
+  kind: LogoKind;
+  mode?: boolean;
+}) {
+  return (
+    <View
+      style={[
+        styles.logoBadge,
+        mode && styles.modeLogoBadge,
+        kind === 'sudoku' && styles.sudokuLogo,
+        kind === 'hanoi' && styles.hanoiLogo,
+        kind === 'unblock' && styles.unblockLogo,
+        kind === 'relax' && styles.relaxLogo,
+        kind === 'challenge' && styles.challengeLogo,
+      ]}
+      importantForAccessibility="no"
+    >
+      {kind === 'sudoku' && (
+        <View style={styles.sudokuGlyph}>
+          {Array.from({ length: 9 }, (_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.sudokuGlyphCell,
+                (index === 0 || index === 4 || index === 8) &&
+                  styles.sudokuGlyphAccent,
+              ]}
+            />
+          ))}
+        </View>
+      )}
+      {kind === 'hanoi' && (
+        <View style={styles.hanoiGlyph}>
+          <View style={styles.hanoiPole} />
+          <View style={[styles.hanoiDisk, styles.hanoiDiskWide]} />
+          <View style={[styles.hanoiDisk, styles.hanoiDiskMedium]} />
+          <View style={[styles.hanoiDisk, styles.hanoiDiskNarrow]} />
+        </View>
+      )}
+      {kind === 'unblock' && <Text style={styles.carGlyph}>🚗</Text>}
+      {kind === 'relax' && <Text style={styles.emojiGlyph}>☕</Text>}
+      {kind === 'challenge' && <Text style={styles.emojiGlyph}>⚡</Text>}
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const [expandedSections, setExpandedSections] = useState({
     sudoku: false,
@@ -60,8 +111,15 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>A LITTLE BRAIN BREAK</Text>
-          <Text style={styles.title}>Brain Puzzles</Text>
+          <View style={styles.brandRow}>
+            <View style={styles.brandLogo}>
+              <Text style={styles.brandLogoText}>🧩</Text>
+            </View>
+            <View style={styles.brandCopy}>
+              <Text style={styles.eyebrow}>A LITTLE BRAIN BREAK</Text>
+              <Text style={styles.title}>Brain Puzzles</Text>
+            </View>
+          </View>
           <Text style={styles.subtitle}>
             A few quiet minutes. A fresh puzzle. Pick the pace that feels right.
           </Text>
@@ -79,11 +137,11 @@ export default function HomeScreen() {
             onPress={() => toggleSection('sudoku')}
             style={styles.cardHeading}
           >
-            <View>
+            <View style={styles.sectionTitleWrap}>
+              <PuzzleLogo kind="sudoku" />
               <Text style={styles.gameTitle}>Mini Sudoku</Text>
             </View>
             <View style={styles.sectionHeadingEnd}>
-              <Text style={styles.puzzleIcon}>✦</Text>
               <Text style={styles.sectionChevron}>
                 {expandedSections.sudoku ? '⌃' : '⌄'}
               </Text>
@@ -108,21 +166,7 @@ export default function HomeScreen() {
                     pressed && styles.pressedCard,
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.modeMark,
-                      mode.key === 'challenge' && styles.challengeMark,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.modeMarkText,
-                        mode.key === 'challenge' && styles.challengeMarkText,
-                      ]}
-                    >
-                      {mode.key === 'relax' ? 'R' : 'C'}
-                    </Text>
-                  </View>
+                  <PuzzleLogo kind={mode.key} mode />
                   <View style={styles.modeCopy}>
                     <Text style={styles.modeTitle}>{mode.title}</Text>
                     <Text style={styles.modeSubtitle}>{mode.subtitle}</Text>
@@ -149,11 +193,11 @@ export default function HomeScreen() {
             onPress={() => toggleSection('hanoi')}
             style={styles.cardHeading}
           >
-            <View>
+            <View style={styles.sectionTitleWrap}>
+              <PuzzleLogo kind="hanoi" />
               <Text style={styles.gameTitle}>Tower of Hanoi</Text>
             </View>
             <View style={styles.sectionHeadingEnd}>
-              <Text style={styles.puzzleIcon}>△</Text>
               <Text style={styles.sectionChevron}>
                 {expandedSections.hanoi ? '⌃' : '⌄'}
               </Text>
@@ -173,9 +217,7 @@ export default function HomeScreen() {
                   pressed && styles.pressedCard,
                 ]}
               >
-                <View style={styles.modeMark}>
-                  <Text style={styles.modeMarkText}>H</Text>
-                </View>
+                <PuzzleLogo kind="hanoi" mode />
                 <View style={styles.modeCopy}>
                   <Text style={styles.modeTitle}>Play Tower of Hanoi</Text>
                   <Text style={styles.modeSubtitle}>
@@ -200,11 +242,11 @@ export default function HomeScreen() {
             onPress={() => toggleSection('unblockMe')}
             style={styles.cardHeading}
           >
-            <View>
+            <View style={styles.sectionTitleWrap}>
+              <PuzzleLogo kind="unblock" />
               <Text style={styles.gameTitle}>Unblock Me</Text>
             </View>
             <View style={styles.sectionHeadingEnd}>
-              <Text style={styles.puzzleIcon}>⇢</Text>
               <Text style={styles.sectionChevron}>
                 {expandedSections.unblockMe ? '⌃' : '⌄'}
               </Text>
@@ -224,14 +266,12 @@ export default function HomeScreen() {
                   pressed && styles.pressedCard,
                 ]}
               >
-                <View style={[styles.modeMark, styles.unblockMark]}>
-                  <Text style={[styles.modeMarkText, styles.unblockMarkText]}>
-                    U
-                  </Text>
-                </View>
+                <PuzzleLogo kind="unblock" mode />
                 <View style={styles.modeCopy}>
                   <Text style={styles.modeTitle}>Play Unblock Me</Text>
-                  <Text style={styles.modeSubtitle}>3 sliding-block levels</Text>
+                  <Text style={styles.modeSubtitle}>
+                    Fresh puzzles with 4–6 obstacles
+                  </Text>
                 </View>
                 <Text style={styles.modeArrow}>›</Text>
               </Pressable>
@@ -251,7 +291,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F6F7F2',
+    backgroundColor: '#F8F3E9',
   },
   content: {
     flexGrow: 1,
@@ -264,18 +304,39 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     maxWidth: 420,
-    marginBottom: 24,
+    marginBottom: 22,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  brandLogo: {
+    width: 58,
+    height: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E5F0E7',
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: '#D5E5D8',
+    marginRight: 14,
+  },
+  brandLogoText: {
+    fontSize: 28,
+  },
+  brandCopy: {
+    flex: 1,
   },
   eyebrow: {
     color: '#66857D',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 2,
-    marginBottom: 10,
+    marginBottom: 5,
   },
   title: {
     color: '#203B38',
-    fontSize: 36,
+    fontSize: 32,
     fontWeight: '800',
     letterSpacing: -1,
   },
@@ -283,49 +344,145 @@ const styles = StyleSheet.create({
     color: '#70817C',
     fontSize: 15,
     lineHeight: 23,
-    marginTop: 8,
+    marginTop: 12,
   },
   gameCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 20,
-    shadowColor: '#1C3B34',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.07,
-    shadowRadius: 18,
-    elevation: 3,
+    backgroundColor: '#FFFEFB',
+    borderColor: '#E9DFCE',
+    borderWidth: 1,
+    borderRadius: 22,
+    padding: 17,
+    shadowColor: '#705B3A',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
     marginBottom: 16,
   },
   cardHeading: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 52,
+  },
+  sectionTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   sectionHeadingEnd: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    width: 34,
+    height: 34,
+    backgroundColor: '#F5F0E7',
+    borderRadius: 12,
+  },
+  logoBadge: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
+    marginRight: 12,
+  },
+  modeLogoBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    marginRight: 13,
+  },
+  sudokuLogo: {
+    backgroundColor: '#E7F2E9',
+    borderColor: '#D4E7D7',
+  },
+  hanoiLogo: {
+    backgroundColor: '#FFF0D7',
+    borderColor: '#F0DDB9',
+  },
+  unblockLogo: {
+    backgroundColor: '#FBE6DD',
+    borderColor: '#F0D4C7',
+  },
+  relaxLogo: {
+    backgroundColor: '#DFEFE2',
+    borderColor: '#CDE2D1',
+  },
+  challengeLogo: {
+    backgroundColor: '#F8EBD6',
+    borderColor: '#EEDBB9',
+  },
+  sudokuGlyph: {
+    width: 22,
+    height: 22,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 2,
+  },
+  sudokuGlyphCell: {
+    width: 5,
+    height: 5,
+    borderRadius: 1,
+    backgroundColor: '#9BBDA2',
+  },
+  sudokuGlyphAccent: {
+    backgroundColor: '#4C8060',
+  },
+  hanoiGlyph: {
+    width: 26,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  hanoiPole: {
+    position: 'absolute',
+    bottom: 3,
+    width: 3,
+    height: 24,
+    borderRadius: 2,
+    backgroundColor: '#B27A34',
+  },
+  hanoiDisk: {
+    height: 5,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#FFF7E9',
+  },
+  hanoiDiskWide: {
+    width: 24,
+    backgroundColor: '#BF7C32',
+  },
+  hanoiDiskMedium: {
+    width: 17,
+    backgroundColor: '#DA9E4E',
+  },
+  hanoiDiskNarrow: {
+    width: 10,
+    backgroundColor: '#EABD70',
+  },
+  carGlyph: {
+    fontSize: 24,
+  },
+  emojiGlyph: {
+    fontSize: 23,
   },
   gameTitle: {
     color: '#294641',
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: '800',
   },
   sectionChevron: {
-    color: '#789188',
-    fontSize: 25,
-    marginLeft: 12,
-  },
-  puzzleIcon: {
-    color: '#E8B866',
-    fontSize: 25,
+    color: '#718379',
+    fontSize: 22,
   },
   towerDescription: {
     color: '#87958F',
     fontSize: 13,
     lineHeight: 18,
+    marginLeft: 60,
     marginTop: 5,
   },
   modeHint: {
@@ -337,45 +494,19 @@ const styles = StyleSheet.create({
   modeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0F6F2',
+    backgroundColor: '#F1F7F1',
     borderWidth: 1,
-    borderColor: '#DFEBE4',
-    borderRadius: 18,
-    padding: 15,
+    borderColor: '#E0EADF',
+    borderRadius: 17,
+    padding: 12,
     marginTop: 10,
   },
   challengeCard: {
-    backgroundColor: '#F5F3EC',
-    borderColor: '#ECE5D4',
+    backgroundColor: '#FBF4E9',
+    borderColor: '#EFE2CB',
   },
   pressedCard: {
     opacity: 0.76,
-  },
-  modeMark: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#DCEFE7',
-    borderRadius: 14,
-    marginRight: 13,
-  },
-  challengeMark: {
-    backgroundColor: '#F0E7D1',
-  },
-  modeMarkText: {
-    color: '#287967',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  challengeMarkText: {
-    color: '#9A7430',
-  },
-  unblockMark: {
-    backgroundColor: '#F5E3DE',
-  },
-  unblockMarkText: {
-    color: '#B65E52',
   },
   modeCopy: {
     flex: 1,

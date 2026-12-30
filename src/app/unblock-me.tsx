@@ -18,13 +18,16 @@ import { DeveloperFooter } from '../components/DeveloperFooter';
 import { PuzzleSuccess } from '../components/PuzzleSuccess';
 import {
   BOARD_SIZE,
+  createRandomUnblockPuzzle,
+  getUnblockPuzzleSignature,
   isLevelSolved,
   movePiece,
-  UNBLOCK_LEVELS,
 } from '../games/unblock-me';
 import type {
+  ObstacleCount,
   PieceDirection,
   SlidingPiece,
+  UnblockPuzzle,
 } from '../games/unblock-me';
 
 const PIECE_COLORS = [
@@ -34,6 +37,7 @@ const PIECE_COLORS = [
   ['#80400B', '#DF8011', '#F7B742', '#D87A0D', '#713608'],
   ['#713709', '#D6780E', '#F4AF38', '#D8790D', '#703307'],
 ] as const;
+const OBSTACLE_COUNTS: ObstacleCount[] = [4, 5, 6];
 
 const getPieceColors = (piece: SlidingPiece) =>
   piece.isTarget
@@ -330,9 +334,15 @@ function AnimatedSlidingPiece({
 }
 
 export default function UnblockMeScreen() {
-  const [levelIndex, setLevelIndex] = useState(0);
+  const [puzzle, setPuzzle] = useState<UnblockPuzzle>(() =>
+    createRandomUnblockPuzzle(4),
+  );
+  const [obstacleCount, setObstacleCount] = useState<ObstacleCount>(4);
   const [pieces, setPieces] = useState(() =>
-    UNBLOCK_LEVELS[0].pieces.map((piece) => ({ ...piece })),
+    puzzle.pieces.map((piece) => ({ ...piece })),
+  );
+  const previousPuzzleSignature = useRef(
+    getUnblockPuzzleSignature(puzzle.pieces),
   );
   const [selectedPieceId, setSelectedPieceId] = useState<string | null>(null);
   const [moveCount, setMoveCount] = useState(0);
@@ -345,19 +355,23 @@ export default function UnblockMeScreen() {
     setSelectedPieceId(pieceId);
   }, []);
 
-  const selectLevel = (nextLevelIndex: number) => {
-    setLevelIndex(nextLevelIndex);
-    setPieces(
-      UNBLOCK_LEVELS[nextLevelIndex].pieces.map((piece) => ({ ...piece })),
+  const startNewPuzzle = (nextObstacleCount: ObstacleCount = obstacleCount) => {
+    const nextPuzzle = createRandomUnblockPuzzle(
+      nextObstacleCount,
+      previousPuzzleSignature.current,
     );
+    previousPuzzleSignature.current = getUnblockPuzzleSignature(
+      nextPuzzle.pieces,
+    );
+    setPuzzle(nextPuzzle);
+    setObstacleCount(nextObstacleCount);
+    setPieces(nextPuzzle.pieces.map((piece) => ({ ...piece })));
     setSelectedPieceId(null);
     setMoveCount(0);
   };
 
-  const resetLevel = () => {
-    setPieces(
-      UNBLOCK_LEVELS[levelIndex].pieces.map((piece) => ({ ...piece })),
-    );
+  const resetPuzzle = () => {
+    setPieces(puzzle.pieces.map((piece) => ({ ...piece })));
     setSelectedPieceId(null);
     setMoveCount(0);
   };
@@ -402,33 +416,33 @@ export default function UnblockMeScreen() {
         </View>
 
         <View style={styles.gameCard}>
-          <Text style={styles.controlLabel}>CHOOSE A LEVEL</Text>
+          <Text style={styles.controlLabel}>OBSTACLE BRICKS</Text>
           <View style={styles.levelOptions}>
-            {UNBLOCK_LEVELS.map((level, index) => (
+            {OBSTACLE_COUNTS.map((count) => (
               <Pressable
-                key={level.name}
+                key={count}
                 accessibilityRole="radio"
-                accessibilityLabel={`Level ${index + 1}: ${level.name}`}
-                accessibilityState={{ selected: levelIndex === index }}
-                onPress={() => selectLevel(index)}
+                accessibilityLabel={`${count} obstacle bricks plus the red car`}
+                accessibilityState={{ selected: obstacleCount === count }}
+                onPress={() => startNewPuzzle(count)}
                 style={({ pressed }) => [
                   styles.levelOption,
-                  levelIndex === index && styles.levelOptionSelected,
+                  obstacleCount === count && styles.levelOptionSelected,
                   pressed && styles.pressed,
                 ]}
               >
                 <Text
                   style={[
                     styles.levelOptionText,
-                    levelIndex === index && styles.levelOptionTextSelected,
+                    obstacleCount === count && styles.levelOptionTextSelected,
                   ]}
                 >
-                  {index + 1}
+                  {count}
                 </Text>
               </Pressable>
             ))}
             <Text style={styles.levelName}>
-              {UNBLOCK_LEVELS[levelIndex].name}
+              + red car
             </Text>
           </View>
 
@@ -470,7 +484,7 @@ export default function UnblockMeScreen() {
                 })}
                 {pieces.map((piece) => (
                   <AnimatedSlidingPiece
-                    key={`${levelIndex}-${piece.id}`}
+                    key={`${puzzle.name}-${piece.id}`}
                     piece={piece}
                     cellSize={cellSize}
                     isSelected={piece.id === selectedPieceId}
@@ -485,7 +499,9 @@ export default function UnblockMeScreen() {
           </LinearGradient>
 
           {isSolved ? (
-            <PuzzleSuccess detail={`You cleared ${UNBLOCK_LEVELS[levelIndex].name}.`} />
+            <PuzzleSuccess
+              detail={`You solved the ${obstacleCount}-obstacle puzzle in ${moveCount} moves.`}
+            />
           ) : (
             <Text
               accessibilityLiveRegion="polite"
@@ -502,22 +518,35 @@ export default function UnblockMeScreen() {
             <Text style={styles.scoreValue}>{moveCount}</Text>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Restart this level"
-            onPress={resetLevel}
-            style={({ pressed }) => [
-              styles.resetButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.resetButtonText}>Restart level</Text>
-          </Pressable>
+          <View style={styles.actionButtons}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Replay this puzzle"
+              onPress={resetPuzzle}
+              style={({ pressed }) => [
+                styles.resetButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.resetButtonText}>Replay</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Generate a new puzzle"
+              onPress={() => startNewPuzzle()}
+              style={({ pressed }) => [
+                styles.newPuzzleButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.newPuzzleButtonText}>New puzzle</Text>
+            </Pressable>
+          </View>
         </View>
 
         <Text style={styles.footer}>
-          Drag bricks along their tracks. Screen-reader users can move a brick
-          with its accessibility actions.
+          A fresh puzzle is generated each time. Drag bricks along their tracks;
+          screen-reader users can move them with accessibility actions.
         </Text>
         <DeveloperFooter />
       </ScrollView>
@@ -767,15 +796,33 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   resetButton: {
+    flex: 1,
     minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F0F6F2',
     borderRadius: 14,
-    marginTop: 14,
+    marginRight: 8,
   },
   resetButtonText: {
     color: '#426A5F',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    marginTop: 14,
+  },
+  newPuzzleButton: {
+    flex: 1,
+    minHeight: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#DCEFE7',
+    borderRadius: 14,
+  },
+  newPuzzleButtonText: {
+    color: '#287967',
     fontSize: 14,
     fontWeight: '700',
   },

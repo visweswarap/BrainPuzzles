@@ -16,8 +16,16 @@ type PegId = 0 | 1 | 2;
 type Towers = [number[], number[], number[]];
 
 const PEGS: PegId[] = [0, 1, 2];
-const DISK_COUNTS = [3, 4, 5];
-const DISK_COLORS = ['#7CA997', '#588D7A', '#D6AF61', '#D18461', '#AD6E75'];
+const DISK_COUNTS = [3, 4, 5, 6, 7];
+const DISK_COLORS = [
+  '#7CA997',
+  '#588D7A',
+  '#D6AF61',
+  '#D18461',
+  '#AD6E75',
+  '#547CA8',
+  '#8068A8',
+];
 
 const createTowers = (diskCount: number): Towers => [
   Array.from({ length: diskCount }, (_, index) => diskCount - index),
@@ -141,7 +149,9 @@ export default function HanoiScreen() {
               <Pressable
                 key={count}
                 accessibilityRole="radio"
-                accessibilityLabel={`${count} disks`}
+                accessibilityLabel={`${count} disks${
+                  count === 7 ? ', extreme challenge' : ''
+                }`}
                 accessibilityState={{ selected: diskCount === count }}
                 onPress={() => chooseDiskCount(count)}
                 style={({ pressed }) => [
@@ -161,6 +171,7 @@ export default function HanoiScreen() {
               </Pressable>
             ))}
           </View>
+          <Text style={styles.challengeHint}>7 DISKS = EXTREME CHALLENGE</Text>
 
           <View style={styles.board}>
             {PEGS.map((pegId) => {
@@ -207,7 +218,8 @@ export default function HanoiScreen() {
                             styles.disk,
                             {
                               backgroundColor: DISK_COLORS[disk - 1],
-                              width: `${34 + (disk - 1) * 12}%`,
+                              width: `${33 + (disk - 1) * 11}%`,
+                              height: Math.min(24, 160 / diskCount),
                             },
                           ]}
                         >
@@ -334,13 +346,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   diskOption: {
-    width: 42,
+    width: 40,
     height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
     backgroundColor: '#F0F6F2',
-    marginRight: 8,
+    marginRight: 5,
   },
   diskOptionSelected: {
     backgroundColor: '#DCEFE7',
@@ -354,6 +366,14 @@ const styles = StyleSheet.create({
   },
   diskOptionTextSelected: {
     color: '#287967',
+  },
+  challengeHint: {
+    color: '#91A19B',
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    marginTop: -7,
+    marginBottom: 13,
   },
   board: {
     flexDirection: 'row',

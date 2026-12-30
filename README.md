@@ -48,15 +48,17 @@ current board.
 
 ## Tower of Hanoi
 
-Choose 3, 4, or 5 disks. Tap a peg to pick up its top disk, then tap a
-destination peg. Move the full stack to the last peg without placing a larger
-disk on a smaller one. The game tracks your moves and shows the minimum needed
-to solve the selected size.
+Choose 3, 4, 5, 6, or 7 disks. Seven disks is an extreme challenge. Tap a peg
+to pick up its top disk, then tap a destination peg. Move the full stack to the
+last peg without placing a larger disk on a smaller one. The game tracks your
+moves and shows the minimum needed to solve the selected size.
 
 ## Unblock Me
 
-Choose a level and drag the red car to the exit on the right. Drag each brick
-along its orientation; it snaps to the nearest legal cell and cannot overlap
-another brick or leave the 6×6 board. The game counts cells moved and
-celebrates when the red car reaches the exit. Screen-reader users can move
-bricks with their accessibility actions.
+Choose 4, 5, or 6 obstacle bricks (in addition to the red car). A fresh,
+solvable layout is generated when the game opens or when you choose **New
+puzzle**; **Replay** restores the current layout. Drag each brick along its
+orientation; it snaps to the nearest legal cell and cannot overlap another
+brick or leave the 6×6 board. The game counts cells moved and celebrates when
+the red car reaches the exit. Screen-reader users can move bricks with their
+accessibility actions.
