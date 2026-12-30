@@ -14,6 +14,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeveloperFooter } from '../components/DeveloperFooter';
 import { PuzzleSuccess } from '../components/PuzzleSuccess';
 import {
   BOARD_SIZE,
@@ -518,6 +519,7 @@ export default function UnblockMeScreen() {
           Drag bricks along their tracks. Screen-reader users can move a brick
           with its accessibility actions.
         </Text>
+        <DeveloperFooter />
       </ScrollView>
     </SafeAreaView>
   );

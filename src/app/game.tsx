@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeveloperFooter } from '../components/DeveloperFooter';
 import { PuzzleSuccess } from '../components/PuzzleSuccess';
 import { generatePuzzle } from '../../puzzles';
 import type {
@@ -428,6 +429,7 @@ export default function GameScreen() {
         </View>
 
         <Text style={styles.footer}>Take your time. Every puzzle is a fresh start.</Text>
+        <DeveloperFooter />
       </ScrollView>
       <Modal
         visible={isHelpVisible}

@@ -3,6 +3,9 @@
 A React Native app built with Expo and TypeScript, featuring Mini Sudoku,
 Tower of Hanoi, and Unblock Me.
 
+All game sections on the home screen start collapsed. Each screen includes a
+developer attribution at the bottom.
+
 ## Requirements
 
 - Node.js 20 or newer

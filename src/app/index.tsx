@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeveloperFooter } from '../components/DeveloperFooter';
 import type { DifficultyMode } from '../../puzzles';
 
 const MODES: {
@@ -26,7 +27,18 @@ const MODES: {
 ];
 
 export default function HomeScreen() {
-  const [isMiniSudokuExpanded, setIsMiniSudokuExpanded] = useState(true);
+  const [expandedSections, setExpandedSections] = useState({
+    sudoku: false,
+    hanoi: false,
+    unblockMe: false,
+  });
+
+  const toggleSection = (section: keyof typeof expandedSections) => {
+    setExpandedSections((sections) => ({
+      ...sections,
+      [section]: !sections[section],
+    }));
+  };
 
   const startGame = (mode: DifficultyMode) => {
     router.push({ pathname: '/game', params: { mode } });
@@ -59,12 +71,12 @@ export default function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              isMiniSudokuExpanded
+              expandedSections.sudoku
                 ? 'Collapse Mini Sudoku section'
                 : 'Expand Mini Sudoku section'
             }
-            accessibilityState={{ expanded: isMiniSudokuExpanded }}
-            onPress={() => setIsMiniSudokuExpanded((expanded) => !expanded)}
+            accessibilityState={{ expanded: expandedSections.sudoku }}
+            onPress={() => toggleSection('sudoku')}
             style={styles.cardHeading}
           >
             <View>
@@ -73,12 +85,12 @@ export default function HomeScreen() {
             <View style={styles.sectionHeadingEnd}>
               <Text style={styles.puzzleIcon}>✦</Text>
               <Text style={styles.sectionChevron}>
-                {isMiniSudokuExpanded ? '⌃' : '⌄'}
+                {expandedSections.sudoku ? '⌃' : '⌄'}
               </Text>
             </View>
           </Pressable>
 
-          {isMiniSudokuExpanded && (
+          {expandedSections.sudoku && (
             <>
               <Text style={styles.modeHint}>
                 Both modes include 4×4, 6×6, and 9×9 puzzles.
@@ -126,72 +138,111 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.gameCard}>
-          <View style={styles.cardHeading}>
-            <View style={styles.towerHeading}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              expandedSections.hanoi
+                ? 'Collapse Tower of Hanoi section'
+                : 'Expand Tower of Hanoi section'
+            }
+            accessibilityState={{ expanded: expandedSections.hanoi }}
+            onPress={() => toggleSection('hanoi')}
+            style={styles.cardHeading}
+          >
+            <View>
               <Text style={styles.gameTitle}>Tower of Hanoi</Text>
+            </View>
+            <View style={styles.sectionHeadingEnd}>
+              <Text style={styles.puzzleIcon}>△</Text>
+              <Text style={styles.sectionChevron}>
+                {expandedSections.hanoi ? '⌃' : '⌄'}
+              </Text>
+            </View>
+          </Pressable>
+          {expandedSections.hanoi && (
+            <>
               <Text style={styles.towerDescription}>
                 A classic puzzle of patience and planning.
               </Text>
-            </View>
-            <Text style={styles.puzzleIcon}>△</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Play Tower of Hanoi"
-            onPress={startTowerOfHanoi}
-            style={({ pressed }) => [
-              styles.modeCard,
-              pressed && styles.pressedCard,
-            ]}
-          >
-            <View style={styles.modeMark}>
-              <Text style={styles.modeMarkText}>H</Text>
-            </View>
-            <View style={styles.modeCopy}>
-              <Text style={styles.modeTitle}>Play Tower of Hanoi</Text>
-              <Text style={styles.modeSubtitle}>
-                Choose from 3, 4, or 5 disks
-              </Text>
-            </View>
-            <Text style={styles.modeArrow}>›</Text>
-          </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Play Tower of Hanoi"
+                onPress={startTowerOfHanoi}
+                style={({ pressed }) => [
+                  styles.modeCard,
+                  pressed && styles.pressedCard,
+                ]}
+              >
+                <View style={styles.modeMark}>
+                  <Text style={styles.modeMarkText}>H</Text>
+                </View>
+                <View style={styles.modeCopy}>
+                  <Text style={styles.modeTitle}>Play Tower of Hanoi</Text>
+                  <Text style={styles.modeSubtitle}>
+                    Choose from 3, 4, or 5 disks
+                  </Text>
+                </View>
+                <Text style={styles.modeArrow}>›</Text>
+              </Pressable>
+            </>
+          )}
         </View>
 
         <View style={styles.gameCard}>
-          <View style={styles.cardHeading}>
-            <View style={styles.towerHeading}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              expandedSections.unblockMe
+                ? 'Collapse Unblock Me section'
+                : 'Expand Unblock Me section'
+            }
+            accessibilityState={{ expanded: expandedSections.unblockMe }}
+            onPress={() => toggleSection('unblockMe')}
+            style={styles.cardHeading}
+          >
+            <View>
               <Text style={styles.gameTitle}>Unblock Me</Text>
+            </View>
+            <View style={styles.sectionHeadingEnd}>
+              <Text style={styles.puzzleIcon}>⇢</Text>
+              <Text style={styles.sectionChevron}>
+                {expandedSections.unblockMe ? '⌃' : '⌄'}
+              </Text>
+            </View>
+          </Pressable>
+          {expandedSections.unblockMe && (
+            <>
               <Text style={styles.towerDescription}>
                 Clear the traffic and guide the red car to the exit.
               </Text>
-            </View>
-            <Text style={styles.puzzleIcon}>⇢</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Play Unblock Me"
-            onPress={startUnblockMe}
-            style={({ pressed }) => [
-              styles.modeCard,
-              pressed && styles.pressedCard,
-            ]}
-          >
-            <View style={[styles.modeMark, styles.unblockMark]}>
-              <Text style={[styles.modeMarkText, styles.unblockMarkText]}>
-                U
-              </Text>
-            </View>
-            <View style={styles.modeCopy}>
-              <Text style={styles.modeTitle}>Play Unblock Me</Text>
-              <Text style={styles.modeSubtitle}>3 sliding-block levels</Text>
-            </View>
-            <Text style={styles.modeArrow}>›</Text>
-          </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Play Unblock Me"
+                onPress={startUnblockMe}
+                style={({ pressed }) => [
+                  styles.modeCard,
+                  pressed && styles.pressedCard,
+                ]}
+              >
+                <View style={[styles.modeMark, styles.unblockMark]}>
+                  <Text style={[styles.modeMarkText, styles.unblockMarkText]}>
+                    U
+                  </Text>
+                </View>
+                <View style={styles.modeCopy}>
+                  <Text style={styles.modeTitle}>Play Unblock Me</Text>
+                  <Text style={styles.modeSubtitle}>3 sliding-block levels</Text>
+                </View>
+                <Text style={styles.modeArrow}>›</Text>
+              </Pressable>
+            </>
+          )}
         </View>
 
         <Text style={styles.footer}>
           Take a mindful break with a puzzle or a classic game.
         </Text>
+        <DeveloperFooter />
       </ScrollView>
     </SafeAreaView>
   );
@@ -270,9 +321,6 @@ const styles = StyleSheet.create({
   puzzleIcon: {
     color: '#E8B866',
     fontSize: 25,
-  },
-  towerHeading: {
-    flex: 1,
   },
   towerDescription: {
     color: '#87958F',

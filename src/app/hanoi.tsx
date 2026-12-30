@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeveloperFooter } from '../components/DeveloperFooter';
 import { PuzzleSuccess } from '../components/PuzzleSuccess';
 
 type PegId = 0 | 1 | 2;
@@ -262,6 +263,7 @@ export default function HanoiScreen() {
             ? 'Nice work. Try another disk count!'
             : 'The fewest possible moves double with each new disk.'}
         </Text>
+        <DeveloperFooter />
       </ScrollView>
     </SafeAreaView>
   );
